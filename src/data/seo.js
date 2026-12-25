@@ -36,9 +36,9 @@ export const SERVICES_FAQS = [
 export const CORE_PAGES = [
   {
     path: '/',
-    title: 'Parag Sharma | Senior Software Engineer & AI Technical Lead',
+    title: 'Parag Sharma | Senior Software Engineer & Technical Lead',
     description:
-      'Parag Sharma is a Senior Software Engineer and AI Technical Lead who builds AI-enabled products, scales platforms for 800K+ users, and leads 15+ engineers.',
+      'Parag Sharma is a Senior Software Engineer and Technical Lead who has scaled platforms for 800K+ users, cut page-load times, and led teams of 15+ engineers.',
     h1: 'Parag Sharma, Senior Software Engineer and Technical Lead',
     summary:
       'Senior Software Engineer and Technical Lead with 8.5+ years of measurable results across platform scale, performance, delivery speed, and AI-enabled products.',
