@@ -15,7 +15,7 @@ export default function Experience() {
               <ul>
                 {job.highlight ? (
                   <li className="achieve">
-                    <span className="spark">⚡</span>
+                    <span className="spark">{job.highlight.icon || '⚡'}</span>
                     <span>
                       <strong>{job.highlight.strong}</strong>
                       {job.highlight.rest}

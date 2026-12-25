@@ -16,7 +16,7 @@ export default function Education() {
           ))}
           <div className="glass edu award reveal d2">
             <div className="trophy">🏆</div>
-            <div className="deg">Power Performer Award (2x), Cendyn</div>
+            <div className="deg">Power Player Award (2x), Cendyn</div>
             <div className="yr">Recognized in consecutive years for consistently high-impact delivery.</div>
           </div>
         </div>

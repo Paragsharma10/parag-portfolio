@@ -1,44 +1,62 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { PROJECT_FILTERS, PROJECTS } from '../data/portfolio'
+import { withBase } from '../data/site'
 
-export default function Projects() {
+export default function Projects({ featuredOnly = false }) {
   const [filter, setFilter] = useState('all')
+  const items = featuredOnly ? PROJECTS.slice(0, 3) : PROJECTS
 
   return (
     <section id="projects">
       <div className="wrap">
         <div className="sec-title reveal">Projects</div>
-        <h2 className="reveal">Selected work</h2>
+        <h2 className="reveal">{featuredOnly ? 'Featured case studies' : 'Selected work'}</h2>
         <p className="pintro reveal">
-          A few of the platforms I have built, scaled, or led, from enterprise knowledge systems to AI-powered products
-          and live client platforms.
+          Platforms I have built, scaled, or led, from enterprise knowledge systems to AI-powered products and live
+          client platforms.
         </p>
-        <div className="filters reveal">
-          {PROJECT_FILTERS.map((item) => (
-            <button
-              key={item.id}
-              className={`fbtn ${filter === item.id ? 'active' : ''}`}
-              type="button"
-              onClick={() => setFilter(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
+        {featuredOnly ? null : (
+          <div className="filters reveal" role="group" aria-label="Filter projects">
+            {PROJECT_FILTERS.map((item) => (
+              <button
+                key={item.id}
+                className={`fbtn ${filter === item.id ? 'active' : ''}`}
+                type="button"
+                aria-pressed={filter === item.id}
+                onClick={() => setFilter(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="gallery">
-          {PROJECTS.map((project, index) => {
-            const visible = filter === 'all' || project.cats.includes(filter)
+          {items.map((project, index) => {
+            const visible = featuredOnly || filter === 'all' || project.cats.includes(filter)
             return (
               <article
                 className={`glass pcard reveal d${(index % 3) + 1} ${visible ? '' : 'hide'}`}
                 key={project.title}
               >
-                <div className={`pcover ${project.cover}`}>
-                  <span>{project.icon}</span>
+                <div className={`pcover ${project.cover}${project.screenshot ? ' has-shot' : ''}`}>
+                  {project.screenshot ? (
+                    <img
+                      src={withBase(project.screenshot)}
+                      alt={project.screenshotAlt || `${project.title} screenshot`}
+                      width="960"
+                      height="540"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span className="pcover-label">{project.coverLabel}</span>
+                  )}
                 </div>
                 <div className="pbody">
                   <div className="ptag">{project.tag}</div>
-                  <h3>{project.title}</h3>
+                  <h3>
+                    <Link to={`/projects/${project.slug}/`}>{project.title}</Link>
+                  </h3>
                   <div className="pco">
                     {project.companyUrl ? (
                       <a href={project.companyUrl} target="_blank" rel="noopener noreferrer">
@@ -61,11 +79,19 @@ export default function Projects() {
                       <span key={item}>{item}</span>
                     ))}
                   </div>
+                  <Link className="case-link" to={`/projects/${project.slug}/`}>
+                    Read case study →
+                  </Link>
                 </div>
               </article>
             )
           })}
         </div>
+        {featuredOnly ? (
+          <p className="seo-links">
+            <Link to="/projects/">Browse all project case studies</Link>
+          </p>
+        ) : null}
       </div>
     </section>
   )

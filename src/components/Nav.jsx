@@ -1,18 +1,37 @@
+import { useState } from 'react'
+import { NavLink } from 'react-router-dom'
 import { NAV_LINKS } from '../data/portfolio'
+import ResumeLink from './ResumeLink'
 
-export default function Nav({ scrolled, active }) {
+export default function Nav({ scrolled }) {
+  const [open, setOpen] = useState(false)
+
   return (
-    <nav id="topnav" className={scrolled ? 'scrolled' : ''} aria-label="Primary">
-      <span className="brand">PARAG SHARMA</span>
-      <ul>
+    <nav id="topnav" className={`${scrolled ? 'scrolled' : ''} ${open ? 'open' : ''}`} aria-label="Primary">
+      <NavLink className="brand" to="/" onClick={() => setOpen(false)}>
+        PARAG SHARMA
+      </NavLink>
+      <ul id="primary-menu">
         {NAV_LINKS.map((link) => (
           <li key={link.id}>
-            <a href={link.href} className={active === link.id ? 'active' : ''}>
+            <NavLink to={link.to} end={link.to === '/'} onClick={() => setOpen(false)}>
               {link.label}
-            </a>
+            </NavLink>
           </li>
         ))}
       </ul>
+      <ResumeLink className="nav-resume" onClick={() => setOpen(false)}>
+        Resume
+      </ResumeLink>
+      <button
+        className="nav-toggle"
+        type="button"
+        aria-expanded={open}
+        aria-controls="primary-menu"
+        onClick={() => setOpen((value) => !value)}
+      >
+        Menu
+      </button>
     </nav>
   )
 }

@@ -89,5 +89,5 @@ export default function Particles() {
     }
   }, [])
 
-  return <canvas id="particles" ref={canvasRef} />
+  return <canvas id="particles" ref={canvasRef} aria-hidden="true" />
 }

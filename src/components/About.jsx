@@ -3,16 +3,21 @@ import { STATS } from '../data/portfolio'
 
 function Counter({ count, decimals }) {
   const ref = useRef(null)
-  const [value, setValue] = useState(0)
+  const [value, setValue] = useState(count)
 
   useEffect(() => {
     const el = ref.current
     if (!el) return undefined
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setValue(count)
+      return undefined
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return
         observer.disconnect()
+        setValue(0)
         const duration = 1600
         let start = null
 
@@ -69,34 +74,30 @@ export default function About() {
     <section id="about">
       <div className="wrap">
         <div className="sec-title reveal">About</div>
-        <h2 className="reveal">Engineering with a product mindset</h2>
+        <h2 className="reveal">A technical lead who still ships production results</h2>
         <div className="about-grid">
           <div className="glass about-text reveal">
             <p>
-              Senior Software Engineer and Technical Lead with 8.5+ years of experience building and scaling full-stack,
-              backend, and AI-enabled products.
+              I am a Senior Software Engineer and Technical Lead with 8.5+ years of experience building and scaling
+              full-stack, backend, and AI-enabled products for global users.
             </p>
             <p>
-              I work with product and international stakeholders to turn business requirements into maintainable technical
-              solutions, from architecture and delivery through to performance and reliability.
+              I own architecture and delivery on systems that have to stay reliable after launch. That includes
+              performance work, CI/CD, stakeholder alignment, and mentoring engineers who ship into the same production
+              platform.
             </p>
             <p>
-              I have led engineering teams of 15+ members, scaled platforms serving 800K+ users and managing 60M+ records,
-              and contributed to product growth, including taking monthly active users from 10K to 80K.
-            </p>
-            <p>I am hands-on with AI-driven development, LLM API integrations, and AI-powered product features.</p>
-            <p>
-              <strong>What I bring to a team:</strong> architecture and delivery ownership across microservices, CI/CD, and
-              AWS; a track record of scaling engineering teams and systems through real growth; and practical use of AI
-              tooling that helps teams move faster.
+              I have led teams of 15+ engineers, scaled platforms serving 800K+ users and managing 60M+ records, and helped
+              grow monthly active users from 10K to 80K.
             </p>
             <p>
-              <strong>Where I&apos;ve worked:</strong> hospitality technology for global hotel brands, AI-powered talent
-              and networking platforms, legal-services software, and CRM and integration-heavy business applications.
+              The difference is measurable: faster pages, shorter releases, higher engagement, and teams that can deliver
+              without waiting on each other.
             </p>
             <p>
-              <strong>What I&apos;m looking for:</strong> Senior Software Engineer, Technical Lead, and AI-focused
-              engineering roles where scalable systems and AI-augmented development meet.
+              <strong>Where the work has landed:</strong> hospitality technology for global hotel brands, AI-powered
+              talent and networking platforms, legal-services software, and CRM and integration-heavy business
+              applications.
             </p>
           </div>
           <div className="stats">

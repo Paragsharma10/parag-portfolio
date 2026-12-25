@@ -11,6 +11,30 @@ npm run dev
 
 Open `http://localhost:5173`.
 
+## Production build
+
+```bash
+set SITE_URL=https://your-domain.com
+npm run build
+```
+
+On PowerShell:
+
+```powershell
+$env:SITE_URL="https://your-domain.com"
+npm run build
+```
+
+`SITE_URL` is used for absolute canonical, Open Graph, sitemap, and robots URLs. Deploy the `dist` folder at the domain root when possible.
+
+For a subdirectory such as WAMP `http://localhost/parag-portfolio/dist/`:
+
+```powershell
+$env:SITE_URL="http://localhost"
+$env:BASE_PATH="/parag-portfolio/dist/"
+npm run build
+```
+
 ## Contact form
 
 The form posts to `/api/contact`. During development, Vite forwards messages to FormSubmit so they land in `sharma.parag6162@gmail.com`.
@@ -23,12 +47,10 @@ On the first submission, FormSubmit sends an activation email to `sharma.parag61
 npm run build
 ```
 
-Point Apache at the `dist` folder. `contact.php` handles `/api/contact` through `.htaccess`.
+This WAMP copy is currently built for `http://localhost/parag-portfolio/dist/`. `contact.php` handles `/api/contact` through `.htaccess`. Unknown URLs return the custom 404 page with a 404 status.
+
+For a domain-root deploy, rebuild without `BASE_PATH` and point Apache at `dist`.
 
 ## Contact actions
 
-Sticky WhatsApp, Call, and Email buttons use:
-
-- WhatsApp: `+91 84392 84816`
-- Call: `+91 84392 84816`
-- Email: `sharma.parag6162@gmail.com`
+Sticky WhatsApp, Call, and Email buttons stay on the site. The email address and phone number are not printed on the pages.

@@ -5,7 +5,7 @@ export default function Approach() {
     <section id="approach">
       <div className="wrap">
         <div className="sec-title reveal">How I work</div>
-        <h2 className="reveal">Principles behind the delivery</h2>
+        <h2 className="reveal">The habits behind the results</h2>
         <div className="approach-grid">
           {APPROACH.map((item, index) => (
             <article className={`glass ap reveal d${(index % 3) + 1}`} key={item.title}>

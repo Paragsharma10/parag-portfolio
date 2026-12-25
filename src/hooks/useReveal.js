@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-export function useReveal(ready) {
+export function useReveal(ready, routeKey) {
   useEffect(() => {
     if (!ready) return undefined
 
@@ -26,5 +26,5 @@ export function useReveal(ready) {
 
     nodes.forEach((el) => observer.observe(el))
     return () => observer.disconnect()
-  }, [ready])
+  }, [ready, routeKey])
 }
