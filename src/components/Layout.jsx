@@ -19,9 +19,6 @@ export default function Layout() {
   return (
     <>
       <Seo />
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
       <div id="progress" style={{ width: `${progress}%` }} />
       <header className="site-header">
         <Nav scrolled={scrolled} />

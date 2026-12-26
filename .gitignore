@@ -16,6 +16,8 @@ storage/*.csv
 storage/.contact-secret
 storage/contact-rate.json
 _extract*
+.dev.vars
+.wrangler
 
 
 # Editor directories and files

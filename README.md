@@ -39,7 +39,28 @@ npm run build
 
 The form posts to `/api/contact`. During development, Vite forwards messages to FormSubmit so they land in `sharma.parag6162@gmail.com`.
 
-On the first submission, FormSubmit sends an activation email to `sharma.parag6162@gmail.com`. Open that email, click **Activate Form**, then submit again. After that, messages arrive in the inbox.
+On the first submission from a new site address, FormSubmit sends an activation email to `sharma.parag6162@gmail.com`. Open that email, click **Activate Form**, then submit again. After that, messages arrive in the inbox.
+
+## Cloudflare Workers
+
+The live site needs the Worker in `worker/index.js`. Static hosting alone serves the homepage for `/api/contact`, which is why the form cannot start a session.
+
+Build for the Workers domain, then deploy:
+
+```powershell
+$env:SITE_URL="https://parag.sharma10.workers.dev"
+$env:BASE_PATH="/"
+npm run build
+npx wrangler deploy
+```
+
+Set a contact secret once:
+
+```powershell
+npx wrangler secret put CONTACT_SECRET
+```
+
+If the Worker is not deployed yet, the form falls back to FormSubmit from the browser after the new frontend is published.
 
 ## WAMP / Apache
 

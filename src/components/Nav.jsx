@@ -19,8 +19,13 @@ export default function Nav({ scrolled }) {
             </NavLink>
           </li>
         ))}
+        <li className="nav-resume-item">
+          <ResumeLink className="nav-resume" onClick={() => setOpen(false)}>
+            Resume
+          </ResumeLink>
+        </li>
       </ul>
-      <ResumeLink className="nav-resume" onClick={() => setOpen(false)}>
+      <ResumeLink className="nav-resume nav-resume-bar" onClick={() => setOpen(false)}>
         Resume
       </ResumeLink>
       <button
@@ -28,9 +33,14 @@ export default function Nav({ scrolled }) {
         type="button"
         aria-expanded={open}
         aria-controls="primary-menu"
+        aria-label={open ? 'Close menu' : 'Open menu'}
         onClick={() => setOpen((value) => !value)}
       >
-        Menu
+        <span className="nav-toggle-bars" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </span>
       </button>
     </nav>
   )

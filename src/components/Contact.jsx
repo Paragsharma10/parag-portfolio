@@ -13,11 +13,14 @@ const CONTACT_ENDPOINTS = [withBase('/api/contact'), withBase('/contact.php')]
 const SUCCESS_MESSAGE = 'Thanks. Your message has been sent.'
 
 async function readJson(response) {
-  const type = response.headers.get('content-type') || ''
-  if (!type.includes('application/json')) {
-    throw new Error('Unexpected response')
+  const text = await response.text()
+  try {
+    return JSON.parse(text)
+  } catch {
+    const error = new Error('Unexpected response')
+    error.fallback = response.status === 404 || response.status === 405 || !text.trim().startsWith('{')
+    throw error
   }
-  return response.json()
 }
 
 async function fetchChallenge() {
@@ -53,15 +56,38 @@ async function postMessage(endpoint, payload) {
     body: JSON.stringify(payload),
   })
 
-  const type = response.headers.get('content-type') || ''
-  if (!type.includes('application/json')) {
-    const error = new Error('Unexpected response')
-    error.fallback = response.status === 404 || response.status === 405
-    throw error
-  }
-
-  const data = await response.json()
+  const data = await readJson(response)
   if (response.ok && data.ok) return data
+  throw new Error(data?.message || 'Could not send the message. Please try again.')
+}
+
+async function sendViaFormSubmit(payload) {
+  const response = await fetch(`https://formsubmit.co/ajax/${CONTACT.email}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({
+      name: payload.name,
+      email: payload.email,
+      phone: payload.phone,
+      company: payload.company,
+      message: payload.message,
+      _subject: `Portfolio inquiry from ${payload.name}`,
+      _replyto: payload.email,
+      _template: 'box',
+      _captcha: 'false',
+    }),
+  })
+
+  const data = await readJson(response)
+  if (String(data.success) === 'true') {
+    return { ok: true, message: SUCCESS_MESSAGE }
+  }
+  if (/activation/i.test(data.message || '')) {
+    throw new Error('Form delivery needs a one-time activation. Please check the inbox and try again shortly.')
+  }
   throw new Error(data?.message || 'Could not send the message. Please try again.')
 }
 
@@ -69,11 +95,18 @@ async function sendMessage(payload) {
   try {
     return await postMessage(CONTACT_ENDPOINTS[0], payload)
   } catch (error) {
-    const canFallback = error.fallback || error.message === 'Failed to fetch'
+    const canFallback = error.fallback || error.message === 'Failed to fetch' || error.message === 'Unexpected response'
     if (!canFallback) throw error
   }
 
-  return postMessage(CONTACT_ENDPOINTS[1], payload)
+  try {
+    return await postMessage(CONTACT_ENDPOINTS[1], payload)
+  } catch (error) {
+    const canFallback = error.fallback || error.message === 'Failed to fetch' || error.message === 'Unexpected response'
+    if (!canFallback) throw error
+  }
+
+  return sendViaFormSubmit(payload)
 }
 
 export default function Contact() {
@@ -140,24 +173,23 @@ export default function Contact() {
 
     try {
       const nextChallenge = challenge || (await fetchChallenge())
-      if (!nextChallenge) {
-        throw new Error('Could not start a secure form session. Please refresh and try again.')
-      }
-      if (!challenge) setChallenge(nextChallenge)
+      if (nextChallenge && !challenge) setChallenge(nextChallenge)
 
-      const result = await sendMessage({
-        name,
-        email,
-        phone,
-        company,
-        message,
-        ps_hp_url: trapUrl,
-        ps_hp_fax: trapFax,
-        token: nextChallenge.token,
-        issuedAt: nextChallenge.issuedAt,
-        nonce: nextChallenge.nonce,
-        formStartedAt: formStartedAt.current,
-      })
+      const result = nextChallenge
+        ? await sendMessage({
+            name,
+            email,
+            phone,
+            company,
+            message,
+            ps_hp_url: trapUrl,
+            ps_hp_fax: trapFax,
+            token: nextChallenge.token,
+            issuedAt: nextChallenge.issuedAt,
+            nonce: nextChallenge.nonce,
+            formStartedAt: formStartedAt.current,
+          })
+        : await sendViaFormSubmit({ name, email, phone, company, message })
       setStatus({ type: 'ok', text: result.message || SUCCESS_MESSAGE })
       resetForm()
       const refreshed = await fetchChallenge()
