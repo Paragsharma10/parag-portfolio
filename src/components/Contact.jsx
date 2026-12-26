@@ -58,7 +58,20 @@ async function postMessage(endpoint, payload) {
 
   const data = await readJson(response)
   if (response.ok && data.ok) return data
-  throw new Error(data?.message || 'Could not send the message. Please try again.')
+  const error = new Error(data?.message || 'Could not send the message. Please try again.')
+  error.status = response.status
+  error.deliveryFailed = Boolean(data?.fallback) || response.status >= 500
+  throw error
+}
+
+function canFallback(error) {
+  return Boolean(
+    error?.fallback ||
+      error?.deliveryFailed ||
+      error?.message === 'Failed to fetch' ||
+      error?.message === 'Unexpected response' ||
+      /rate limit/i.test(error?.message || ''),
+  )
 }
 
 async function sendViaFormSubmit(payload) {
@@ -88,6 +101,9 @@ async function sendViaFormSubmit(payload) {
   if (/activation/i.test(data.message || '')) {
     throw new Error('Form delivery needs a one-time activation. Please check the inbox and try again shortly.')
   }
+  if (/rate limit/i.test(data.message || '') || response.status === 429) {
+    throw new Error('The form is busy right now. Please wait a minute and try again.')
+  }
   throw new Error(data?.message || 'Could not send the message. Please try again.')
 }
 
@@ -95,15 +111,13 @@ async function sendMessage(payload) {
   try {
     return await postMessage(CONTACT_ENDPOINTS[0], payload)
   } catch (error) {
-    const canFallback = error.fallback || error.message === 'Failed to fetch' || error.message === 'Unexpected response'
-    if (!canFallback) throw error
+    if (!canFallback(error)) throw error
   }
 
   try {
     return await postMessage(CONTACT_ENDPOINTS[1], payload)
   } catch (error) {
-    const canFallback = error.fallback || error.message === 'Failed to fetch' || error.message === 'Unexpected response'
-    if (!canFallback) throw error
+    if (!canFallback(error)) throw error
   }
 
   return sendViaFormSubmit(payload)

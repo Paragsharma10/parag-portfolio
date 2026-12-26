@@ -338,7 +338,11 @@ async function handleContact(request, env) {
 
     if (!result.ok) {
       await releaseNonce(nonce)
-      return json(result.needsActivation ? 503 : 502, { ok: false, message: result.message })
+      return json(result.needsActivation ? 503 : 502, {
+        ok: false,
+        fallback: true,
+        message: result.message,
+      })
     }
 
     await rememberFingerprint(fingerprint)
